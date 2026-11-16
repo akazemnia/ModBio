@@ -1,0 +1,26 @@
+// Optional developer checks: node tests/simulator.test.mjs (Node 18+).
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const source = await readFile(new URL('../web/simulator.js', import.meta.url), 'utf8');
+const {DemoReactor, toCsv} = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+const r = new DemoReactor();
+assert.equal(r.power, 0); assert.equal(r.output, 'off');
+assert.equal(r.sample().source, 'SIMULATED');
+r.setPower(50); r.step(1); assert(r.rpm > 0 && r.rpm < 300);
+r.setMode('heat'); const initial = r.temperature; r.step(1); assert(r.temperature > initial);
+r.setMode('cool'); const warmer = r.temperature; r.step(1); assert(r.temperature < warmer);
+r.setTarget(25); r.setMode('auto');
+for (let i = 0; i < 600; i++) r.step(1);
+assert(Math.abs(r.temperature - 25) < 0.3);
+r.stopAll(); assert.equal(r.mode, 'off'); assert.equal(r.output, 'off'); assert.equal(r.power, 0);
+const rpm = r.rpm; r.step(1); assert(r.rpm < rpm);
+for (const bad of [NaN, Infinity, -1, 101, '30']) assert.throws(() => r.setPower(bad));
+for (const bad of [NaN, Infinity, 9, 41, '25']) assert.throws(() => r.setTarget(bad));
+assert.throws(() => r.setMode('unknown'));
+const before = r.seconds; r.step(900); assert.equal(r.seconds - before, 2);
+const unchanged = r.seconds; r.step(NaN); r.step(-1); assert.equal(r.seconds, unchanged);
+const csv = toCsv([r.sample()]);
+assert(csv.includes('rpm_simulated')); assert(csv.includes('"SIMULATED"'));
+assert.equal(csv.trim().split('\r\n').length, 2);
+const fresh = new DemoReactor(); assert.equal(fresh.power, 0); assert.equal(fresh.mode, 'off');
+console.log('PASS: startup, motor response, heat/cool, auto target, stop-all, invalid inputs, background time, CSV, fresh session');

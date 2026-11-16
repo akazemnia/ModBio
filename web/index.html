@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reactor Desk · Demo</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">R</span><span>Reactor Desk<small>MODULAR BIOREACTOR</small></span></div>
+    <div class="workspace-label">WORKSPACE</div>
+    <nav aria-label="Dashboard sections"><a class="selected" href="#main">Overview <span>01</span></a><a href="#controls">Controls</a><a href="#activity">Activity</a><a href="#expansion">Future modules</a></nav>
+    <div class="reactor-diagram" aria-hidden="true"><div class="vessel-cap"></div><div class="vessel"><div class="shaft"></div><div class="liquid"></div><div class="impeller"></div></div><span>2 L · single vessel</span></div>
+    <div class="sidebar-note"><span class="status-dot"></span> Local demo workspace<p>Make the interface work first. Connect equipment in the next stage.</p></div>
+  </aside>
+  <main id="main">
+    <header><div><div class="eyebrow">REACTOR 01 / WORKBENCH</div><h1>Your experiment, at a glance.</h1><p class="muted">Start with mixing and temperature. Build from here.</p></div><button class="danger" id="stop-all">Stop all demo outputs</button></header>
+    <div class="demo-banner"><span class="pill">DEMO MODE</span><span>All readings are simulated. No Arduino, probe, pump, or heater is connected to this app.</span></div>
+    <noscript><p class="notice">Enable JavaScript to use this dashboard.</p></noscript>
+    <div class="session-bar"><div><span class="eyebrow">DEMO SESSION</span><strong id="elapsed">00:00</strong><span class="muted">simulated time</span></div><div><span class="status-dot quiet"></span><span id="logging-state">Logging off</span><button class="secondary" id="logging">Start logging</button><button class="secondary" id="download" disabled>Download CSV</button></div></div>
+    <section class="metrics" aria-label="Simulated readings">
+      <article class="card metric"><div class="metric-top">Temperature <span class="tag">SIMULATED</span></div><div class="reading"><span id="temperature">—</span><span>°C</span></div><div class="metric-footer"><span>Demo target <b id="target-readout">25.0 °C</b></span><span class="tiny-line warm" aria-hidden="true"></span></div></article>
+      <article class="card metric"><div class="metric-top">Mixing speed <span class="tag">SIMULATED</span></div><div class="reading"><span id="rpm">—</span><span>RPM</span></div><div class="metric-footer"><span>Applied power <b id="power-readout">0%</b></span><span class="tiny-line" aria-hidden="true"></span></div></article>
+      <article class="card metric"><div class="metric-top">Thermal output <span class="tag">SIMULATED</span></div><div class="reading text-reading" id="thermal-state">Off</div><div class="metric-footer"><span id="thermal-mode">Manual control</span><span class="status-dot quiet" aria-hidden="true"></span></div></article>
+    </section>
+    <div class="work-grid">
+      <section class="card chart-card" aria-labelledby="trend-title"><div class="section-top"><div><div class="eyebrow">LIVE TREND</div><h2 id="trend-title">Temperature over time</h2></div><div class="legend"><span><i></i> Demo temperature</span><span><i class="target-key"></i> Target</span></div></div><div class="chart-wrap"><svg id="chart" viewBox="0 0 720 240" role="img" aria-labelledby="chart-title chart-description"><title id="chart-title">Simulated temperature over time</title><desc id="chart-description">Waiting for the first sample.</desc><g id="grid"></g><path id="target-path" class="target-line"></path><path id="temperature-path" class="temperature-line"></path><g id="ticks"></g></svg></div><div class="chart-caption"><span>°C · latest 5 simulated minutes</span><span id="sample-status">Waiting for demo samples</span></div></section>
+      <section class="card checklist"><div class="eyebrow">FIRST RUN</div><h2>Try your workspace</h2><ol><li>Set motor power and press <b>Apply & start</b>.</li><li>Choose <b>Heat</b> or <b>Cool</b> and watch the trend.</li><li>Start logging, then download your demo CSV.</li><li>Press <b>Stop all demo outputs</b>.</li></ol><p>These steps test the interface, not your equipment.</p></section>
+    </div>
+    <section class="controls" id="controls" aria-label="Demo controls">
+      <article class="card"><div class="section-top"><div><div class="eyebrow">01 / MIXING</div><h2>Motor control</h2></div><span class="tag">DEMO</span></div><form id="motor-form"><label for="power">Requested motor power <output id="power-value" for="power">30%</output></label><input id="power" type="range" min="0" max="100" step="1" value="30"><div class="range-labels"><span>0%</span><span>100%</span></div><p class="help">Power is a command; RPM is a reading. This demo invents RPM and does not regulate motor speed.</p><div class="button-row"><button class="primary" type="submit">Apply & start</button><button class="secondary" type="button" id="motor-stop">Stop mixing</button></div></form></article>
+      <article class="card"><div class="section-top"><div><div class="eyebrow">02 / TEMPERATURE</div><h2>Heating & cooling</h2></div><span class="tag">DEMO</span></div><form id="target-form"><label for="target">Target temperature (°C)</label><div class="input-row"><input id="target" type="number" min="10" max="40" step="0.1" value="25" required><button class="secondary" type="submit">Apply target</button></div></form><div class="mode-buttons" role="group" aria-label="Simulated thermal mode"><button data-mode="heat" aria-pressed="false">Heat</button><button data-mode="cool" aria-pressed="false">Cool</button><button data-mode="auto" aria-pressed="false">Auto</button><button data-mode="off" aria-pressed="true">Off</button></div><p class="help">Auto practices holding the target. The 10–40 °C input range is a demo setting, not an equipment limit.</p></article>
+    </section>
+    <section class="card activity" id="activity"><div class="section-top"><div><div class="eyebrow">SESSION NOTES</div><h2>Activity</h2></div><span class="muted">Latest 12 events</span></div><p id="message" role="status" aria-live="polite">Ready. All demo outputs are off.</p><ol id="events" aria-label="Recent actions"></ol></section>
+    <section class="expansion" id="expansion"><div><div class="eyebrow">NEXT, WHEN YOU’RE READY</div><h2>Room to grow.</h2><p>We’ll add each module after identifying its hardware and testing it on its own.</p></div><div class="future-module"><span>Pumps</span><small>Not configured</small></div><div class="future-module"><span>Additional probes</span><small>Not configured</small></div></section>
+    <footer>Reactor Desk · Version 0.1 <span>Local interface demo · No hardware control</span></footer>
+  </main>
+</body>
+</html>
