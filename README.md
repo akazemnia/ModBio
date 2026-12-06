@@ -1,76 +1,59 @@
-# ModBio — Reactor Desk
+# ModBio — start here
 
-A beginner UI for a modular 2 L bioreactor. **Demo only: it does not connect to an Arduino or operate any equipment.** Every reading is invented and labeled simulated.
+Your dashboard now starts by asking for **30 mL, 2 L, 6 L, or a custom reactor size**. Choose **Demo** to practise or **Connect the mixing motor** to use your UNO.
 
-## 1. Open and run
+## Open it
 
-Open this folder in VS Code: **File → Open Folder → ModBio**.
-
-Choose **Terminal → New Terminal**, then enter:
+In VS Code, open this **ModBio** folder. Choose **Terminal → New Terminal** and run:
 
 ```sh
 python3 run.py
 ```
 
-Open **http://127.0.0.1:8765** in your browser. Keep the terminal open. Stop the server with **Control+C**. Python 3.9 or newer is enough; there are no packages to install. Alternatively use **Terminal → Run Task → Start dashboard**. Run only one server at a time.
+Open **http://127.0.0.1:8765** in **Google Chrome or Microsoft Edge**. Keep the terminal running. If this dashboard is already running, refresh the browser. If another app uses that port, run `python3 run.py --port 8766` and open port 8766 instead.
 
-## 2. Do the first test
+## First: try the demo
 
-1. Set motor power to 30% and click **Apply & start**. Simulated RPM rises.
-2. Click **Heat**, then **Cool**. The temperature trend changes direction.
-3. Click **Auto** to practice holding the demo target.
-4. Click **Start logging**, wait at least five seconds, then **Stop logging** and **Download CSV**.
-5. Click **Stop all demo outputs**. Applied motor power becomes 0%, thermal output becomes Off, and RPM gradually falls to zero.
+1. Choose your reactor size → **Practice with demo data** → **Open dashboard**.
+2. Click **Start**. This records readings; it does not start the motor.
+3. Enter **20** under **Power %**, then click **Set & run**. Watch the simulated RPM.
+4. Try **Heat**, **Cool**, or **Auto** and watch the temperature graph.
+5. Click **Stop all outputs**, then **Download CSV**.
 
-Success means the screen responds and the downloaded CSV contains rows labeled `SIMULATED`. It says nothing about real motor or thermal performance.
+This tests the interface and recording, using invented readings. It does not test equipment or predict its performance.
 
-Logging and graphs live only in this browser tab. Download before closing or refreshing. Logging stops at 10,000 samples. Stop-all stops simulated outputs; it does not stop logging. Demo time may run more slowly in a background tab.
+## Next: test the real motor
 
-## 3. Work with the team on GitHub
+Follow [the motor test guide](docs/MOTOR_TEST.md). It explains the upload, existing wiring, connection, and first run.
 
-Team repository: https://github.com/akazemnia/ModBio
+The short version: upload **firmware/ModBioMotor/ModBioMotor.ino** in Arduino IDE → close Serial Monitor/Plotter → choose **Connect the mixing motor** in the dashboard → **Connect Arduino** → choose UNO → **Start** → set a previously tested motor power.
 
-**VS Code** edits files. **Git** saves versions on your computer. **GitHub** shares those versions with the team. You do not need GitHub open while running the dashboard.
+The updated sketch uses your existing pins and adds a three-second connection timeout. Hiding the browser page disconnects the motor. Reconnecting never restarts it automatically. Your original sketch in Downloads is unchanged.
 
-If you already have this project open, use its existing Git connection. To download it on another computer: **Command+Shift+P → Git: Clone**, paste the team repository URL, choose a folder, and open it. Accept your collaborator invitation before trying to upload changes.
+**Power % is not a target RPM.** Encoder RPM stays labelled unverified until you check the sketch’s example 600 counts per revolution against your actual motor. See the motor guide.
 
-For your first commit, configure an author name and email in the project's terminal if Git asks. Replace the quoted examples:
+## What the size choice does
 
-```sh
-git config user.name "Your name"
-git config user.email "Your GitHub email or GitHub no-reply email"
-```
+It records vessel capacity with each experiment. It does not measure liquid volume, change power settings, or calibrate equipment. After stopping, use **Change reactor / mode** to select another size.
 
-These settings apply only to this project. Find your no-reply address in **GitHub → Settings → Emails** to keep your personal address private.
+## Test the new pH and DO probes
 
-Your usual workflow:
+**Calibrate your confirmed SEN0237-A analog DO kit:** follow [DO calibration](docs/DO_CALIBRATION.md), and open **firmware/ModBioDOCalibration/ModBioDOCalibration.ino**. It saves one or two calibration points on the UNO and reports estimated mg/L after you enter the measured water temperature. Use Serial Monitor; this standalone sketch is not yet connected to the dashboard.
 
-1. **Pull** to download the team's latest changes before editing. Skip this before the repository's first upload.
-2. Use the branch name at the bottom-left of VS Code to create a branch for your change.
-3. Edit and save files.
-4. Open **Source Control** (the branching icon), review the changes, and click **+** to include the intended files.
-5. Enter a short description, then click **Commit**. This saves a version locally.
-6. Choose **Publish Branch** or **Push** to upload it to the existing ModBio repository. Complete GitHub sign-in if prompted.
-7. Open the repository on GitHub, select your branch, and verify the files appeared. When a base branch exists, use **Compare & pull request** for team review before merging.
+**Use this for the DO board in your photo:** [analog DO connection test](docs/ANALOG_DO_START.md). Upload **firmware/ModBioAnalogDO/ModBioAnalogDO.ino**. This three-wire board uses 5V/GND/A0 and differs from the RS485 sensor linked earlier. The first test shows raw electrical readings, not calibrated oxygen measurements.
 
-**Do not use Publish to GitHub to create another repository.** This project already points to `akazemnia/ModBio`. The first upload to an empty repository creates its first remote branch; there is no existing base branch for a pull request yet.
+Follow [the pH and DO test guide](docs/WATER_QUALITY_START.md) for the SEN0161-V2 pH kit. Its RS485 DO section refers to the earlier SEN0680 product link, not your actual SEN0237-A kit; leave that DO option disabled. Open **firmware/ModBioWaterQuality/ModBioWaterQuality.ino** for the pH test. These standalone sensor sketches replace the running motor program and are not connected to the dashboard yet. Disconnect actuator power for these tests.
 
-## Where to edit
+## Keep your data
 
-| File | Purpose |
-|---|---|
-| `web/index.html` | Screen content and layout |
-| `web/styles.css` | Colors, spacing, and mobile layout |
-| `web/app.js` | Buttons, chart, logging, and CSV download |
-| `web/simulator.js` | Example readings; contains no hardware code |
-| `run.py` | Serves the screen locally |
+Download CSV before closing/reloading the page. Each row includes experiment ID, reactor capacity and source: `SIMULATED` or `ARDUINO_ENCODER`. Earlier sessions remain in the download when you change size. **Reset** clears tab data after confirmation. Maximum: 10,000 samples.
 
-Save a change, then refresh the browser to see it. Refresh resets the demo.
+## What is ready, and what is next
 
-## What we build next
+- Ready in software: Chi.Bio-style control layout, size selection, demo, one USB motor, encoder display, graphs, CSV.
+- You confirmed the motor/dashboard test worked. Still needed: RPM calibration, pH/DO bench tests and dashboard integration; then confirm the thermal driver and add heating, cooling and pumps.
+- pH and dissolved oxygen (DO) have dedicated panels and empty trend areas until their probes are connected. Real temperature and pump controls are disabled. No physical motor was operated during software verification.
 
-First connect the tested UNO motor program through a local Python USB/serial service. Then add verified temperature readings and a properly matched Peltier controller. Add pumps and other probes one at a time as their models and wiring become known. Future live mode must show connection state and command acknowledgments, while the Arduino enforces hardware stop/fault behavior independently of the browser.
+The laser panel is retained, with controls disabled until its hardware is configured. Coloured LED outputs, the spectrometer, optogenetics, and fluorescence panels have been removed for your setup. Optical density (OD) is separate from dissolved oxygen (DO).
 
-The intended path is: **browser ↔ local Python service ↔ USB ↔ UNO ↔ drivers and sensors**. This starter implements only the browser demo and static file server. The existing Arduino programs are separate and unchanged.
-
-References: [Chi.Bio](https://github.com/HarrisonSteel/ChiBio) inspired the broad reactor-dashboard approach; no Chi.Bio source or assets were copied. [VS Code GitHub walkthrough](https://code.visualstudio.com/docs/sourcecontrol/quickstart).
+The layout is adapted from [Chi.Bio’s interface](https://chi.bio/operation/), with ModBio additions; it is not pixel-identical. USB uses [Web Serial](https://developer.chrome.com/docs/capabilities/serial). GitHub publication remains paused. Developer checks are in [VERIFICATION.md](VERIFICATION.md).

@@ -1,4 +1,4 @@
-"""Serve only the public dashboard files on this computer. No hardware access."""
+"""Serve only the public dashboard files on this computer. USB motor access is handled by the browser."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -20,7 +20,7 @@ def main():
         server = ThreadingHTTPServer(('127.0.0.1', args.port), partial(LocalHandler, directory=str(web)))
     except OSError as error:
         parser.exit(1, f'Could not start: {error}\nIf the port is busy, try: python3 run.py --port 8766\n')
-    print(f'Open http://127.0.0.1:{args.port} in your browser.\nDemo only. Stop with Control+C.', flush=True)
+    print(f'Open http://127.0.0.1:{args.port} in your browser.\nChoose Demo or Arduino mixing in the browser. Stop server with Control+C.', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
